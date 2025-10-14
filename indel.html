@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Página de Imagen</title>
+  <style>
+    :root{
+      --bg:#f4f6f8;
+      --card:#ffffff;
+      --accent:#0b78d1;
+      --muted:#65737e;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#eef3f7);
+      display:grid;
+      place-items:center;
+      padding:24px;
+      color:#102027;
+    }
+    .card{
+      width:min(980px,95vw);
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:0 10px 30px rgba(16,32,39,0.08);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns:1fr;
+    }
+    header{
+      padding:16px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    header h1{font-size:18px;margin:0}
+    .controls{display:flex;gap:8px;align-items:center}
+    button{background:transparent;border:1px solid rgba(16,32,39,0.06);padding:8px 12px;border-radius:8px;cursor:pointer}
+    main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 20px 20px}
+    .image-wrap{
+      width:100%;
+      max-height:66vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, #fbfdff, #f7fafc);
+      border-radius:10px;
+      overflow:hidden;
+      position:relative;
+    }
+    .image-wrap img{
+      width:100%;
+      height:auto;
+      max-height:66vh;
+      object-fit:contain;
+      display:block;
+    }
+    .caption{width:100%;padding:12px 6px;text-align:center;color:var(--muted);font-size:14px}
+    .meta{display:flex;gap:8px;align-items:center}
+    .download{display:inline-flex;align-items:center;gap:8px}
+    .credit{font-size:12px;color:var(--muted)}
+    @media (min-width:900px){
+      main{padding:0 28px 28px}
+      header h1{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <header>
+      <h1>Página de presentación de imagen</h1>
+      <div class="controls">
+        <button id="toggleFit">Alternar ajuste</button>
+        <button id="downloadBtn">Descargar</button>
+      </div>
+    </header>
+    <main>
+      <div class="image-wrap" id="imageWrap">
+        <!-- Sustituye el valor de src por la URL de tu imagen o ruta local -->
+        <img id="mainImage" src="https://cdn-dynmedia-1.microsoft.com/is/image/microsoftcorp/Icon-Windows-120x120?wid=834&hei=470&fit=crop&resSharp=1" alt="Imagen de ejemplo">
+      </div>
+      <div class="caption" id="caption">Una breve descripción o dedicatoria aparece aquí. Cámbiala según necesites.</div>
+      <div style="display:flex;justify-content:space-between;width:100%;align-items:center;padding:0 6px;">
+        <div class="credit">Sube tu propia imagen reemplazando el atributo <code>src</code> en el archivo HTML.</div>
+        <div class="meta">
+          <span class="credit">Formato: <span id="format">—</span></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const img = document.getElementById('mainImage');
+    const toggle = document.getElementById('toggleFit');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const formatSpan = document.getElementById('format');
+    let contain = true;
+
+    function updateFormat(){
+      const src = img.currentSrc || img.src;
+      try{
+        const ext = src.split('?')[0].split('.').pop().toUpperCase();
+        formatSpan.textContent = ext;
+      }catch(e){formatSpan.textContent='—'}
+    }
+
+    img.addEventListener('load', updateFormat);
+    img.addEventListener('error', ()=>{
+      document.getElementById('caption').textContent = 'No se pudo cargar la imagen. Revisa la URL.';
+    })
+
+    toggle.addEventListener('click', ()=>{
+      contain = !contain;
+      img.style.objectFit = contain ? 'contain' : 'cover';
+      toggle.textContent = contain ? 'Alternar ajuste' : 'Alternar ajuste';
+    })
+
+    downloadBtn.addEventListener('click', ()=>{
+      const a = document.createElement('a');
+      a.href = img.src;
+      a.download = 'imagen';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    })
+
+    // Permitir que el usuario arrastre y suelte una imagen al contenedor
+    const wrap = document.getElementById('imageWrap');
+    wrap.addEventListener('dragover', e=>{e.preventDefault();wrap.style.opacity=0.9});
+    wrap.addEventListener('dragleave', e=>{e.preventDefault();wrap.style.opacity=1});
+    wrap.addEventListener('drop', e=>{
+      e.preventDefault();wrap.style.opacity=1;
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if(file && file.type.startsWith('image/')){
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        img.alt = file.name;
+        document.getElementById('caption').textContent = file.name;
+      }
+    });
+
+    // Inicializar
+    updateFormat();
+  </script>
+</body>
+</html>
